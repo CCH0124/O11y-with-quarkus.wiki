@@ -8,6 +8,7 @@ helm repo add cpo https://kubernetes.github.io/cloud-provider-openstack
 helm repo update
 helm install openstack-ccm cpo/openstack-cloud-controller-manager --values openstack-ccm.yaml
 ```
+openstack-ccm.yaml 可參考此[連結](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#config-openstack-cloud-controller-manager)
 
 ```bash
 $ helm upgrade openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace cpo --values openstack-ccm.yaml

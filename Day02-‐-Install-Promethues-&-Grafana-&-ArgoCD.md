@@ -76,14 +76,14 @@ Events:
 
 解決方式：
 
-kubelet  新增 `--cloud-provider=external`，因此每個節點都要。
+1. kubelet  新增 `--cloud-provider=external`，因此每個節點都要。
 ```bash
 $ sudo vim /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
 ...
 # 新增 --cloud-provider=openstack
 Environment="KUBELET_EXTRA_ARGS=--node-ip=172.16.10.154 --cloud-provider=external"
 ```
-
+2. kube-apiserver
 ```bash
 /etc/kubernetes$ sudo vim manifests/kube-apiserver.yaml
 
@@ -97,9 +97,25 @@ Environment="KUBELET_EXTRA_ARGS=--node-ip=172.16.10.154 --cloud-provider=externa
 ...
 
 ```
+3. kube controller manager
 
+建立包含雲端配置的機密。
+```bash
+# Ref. https://github.com/kubernetes/cloud-provider-openstack/blob/master/manifests/controller-manager/cloud-config
+$ vim cloud-config
+[Global]
+region=RegionOne
+auth-url=https://xxxxxx
+application-credential-id=xxxx
+application-credential-secret=xxx
+
+[LoadBalancer]
+subnet-id=xxx
+floating-network-id=xxx
+```
 
 ```bash
+
 /etc/kubernetes$ sudo vim manifests/kube-controller-manager.yaml
 ...
   containers:

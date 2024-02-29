@@ -22,7 +22,7 @@ TEST SUITE: None
 
 
 ### Problem 
-
+1. 權限問題
 ```bash
 $ kubectl describe service details
 Name:              details
@@ -45,6 +45,77 @@ Events:
   ----     ------                  ----                   ----                -------
   Warning  SyncLoadBalancerFailed  48s (x777 over 5h52m)  service-controller  Error syncing load balancer: failed to check if load balancer exists before cleanup: Request forbidden: [GET https://xxxxx/v2.0/lbaas/loadbalancers?name=kube_service_kubernetes_default_details], error message: {"faultcode": "Client", "faultstring": "Policy does not allow this request to be performed.", "debuginfo": null}
 ```
+
+2.
+
+```bash
+$ kubectl describe svc external-http-nginx-service
+Name:                     external-http-nginx-service
+Namespace:                default
+Labels:                   <none>
+Annotations:              loadbalancer.openstack.org/floating-network-id: 7d304522-1456-4aef-b953-c9775e3064f6
+                          service.beta.kubernetes.io/openstack-internal-load-balancer: false
+Selector:                 app=nginx
+Type:                     LoadBalancer
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.109.28.176
+IPs:                      10.109.28.176
+Port:                     http  80/TCP
+TargetPort:               80/TCP
+NodePort:                 http  30499/TCP
+Endpoints:                10.0.1.180:80,10.0.3.216:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Events:
+  Type     Reason                  Age               From                Message
+  ----     ------                  ----              ----                -------
+  Normal   EnsuringLoadBalancer    7s (x3 over 22s)  service-controller  Ensuring load balancer
+  Warning  SyncLoadBalancerFailed  7s (x3 over 22s)  service-controller  Error syncing load balancer: failed to ensure load balancer: failed to get subnet to create load balancer for service default/external-http-nginx-service: can't determine instance ID from ProviderID when autodetecting LB subnet: ProviderID "" didn't match expected format "openstack://region/InstanceID"
+```
+
+解決方式：
+
+kubelet  新增 `--cloud-provider=external`，因此每個節點都要。
+```bash
+$ sudo vim /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+...
+# 新增 --cloud-provider=openstack
+Environment="KUBELET_EXTRA_ARGS=--node-ip=172.16.10.154 --cloud-provider=external"
+```
+
+```bash
+/etc/kubernetes$ sudo vim manifests/kube-apiserver.yaml
+
+...
+  containers:
+  - command:
+    - kube-apiserver
+    - --advertise-address=172.16.10.154
+  ....
+    - --cloud-provider=external # 新增 
+...
+
+```
+
+
+```bash
+/etc/kubernetes$ sudo vim manifests/kube-controller-manager.yaml
+...
+  containers:
+  - command:
+...
+    - --cloud-provider=external # 新增 
+...
+```
+
+```bash
+$ sudo systemctl daemon-reload
+$ sudo systemctl restart kubelet
+```
+
+官方上文件說明[連接](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#steps)，基本上在初始整個 Kubernetes 集群時，要給 `--cloud-provider=external` 參數，否則就要如上面步驟做調整。
+
 ## Install ArgoCD
 
 ## Install Promethues & Grafana 

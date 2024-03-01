@@ -1,7 +1,5 @@
 ## Install cloud-provider-openstack
-
-- [cloud-provider-openstack](https://github.com/kubernetes/cloud-provider-openstack)
-- [helm | openstack-cloud-controller-manager](https://artifacthub.io/packages/helm/cloud-provider-openstack/openstack-cloud-controller-manager/2.29.1)
+目的是為了整合 Openstack 的 Loadbalancer。
 
 ```bash
 helm repo add cpo https://kubernetes.github.io/cloud-provider-openstack
@@ -20,6 +18,10 @@ REVISION: 1
 TEST SUITE: None
 ```
 
+理論上在 node 資訊上會有 ProviderID 資訊。
+
+- [cloud-provider-openstack](https://github.com/kubernetes/cloud-provider-openstack)
+- [helm | openstack-cloud-controller-manager](https://artifacthub.io/packages/helm/cloud-provider-openstack/openstack-cloud-controller-manager/2.29.1)
 
 ### Problem 
 1. 權限問題
@@ -46,7 +48,7 @@ Events:
   Warning  SyncLoadBalancerFailed  48s (x777 over 5h52m)  service-controller  Error syncing load balancer: failed to check if load balancer exists before cleanup: Request forbidden: [GET https://xxxxx/v2.0/lbaas/loadbalancers?name=kube_service_kubernetes_default_details], error message: {"faultcode": "Client", "faultstring": "Policy does not allow this request to be performed.", "debuginfo": null}
 ```
 
-2.
+2. ProviderID  問題
 
 ```bash
 $ kubectl describe svc external-http-nginx-service
@@ -130,7 +132,17 @@ $ sudo systemctl daemon-reload
 $ sudo systemctl restart kubelet
 ```
 
-官方上文件說明[連接](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#steps)，基本上在初始整個 Kubernetes 集群時，要給 `--cloud-provider=external` 參數，否則就要如上面步驟做調整。
+官方上文件說明[連接](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#steps)，基本上在初始整個 Kubernetes 集群時，要給 `--cloud-provider=external` 參數，否則就要如上面步驟做調整但不一定會成功。
+
+透過 `kubectl describe node worker1` 可以看到 `ProviderID`
+
+```bash
+...
+PodCIDR:                      192.168.2.0/24
+PodCIDRs:                     192.168.2.0/24
+ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
+...
+```
 
 ## Install ArgoCD
 

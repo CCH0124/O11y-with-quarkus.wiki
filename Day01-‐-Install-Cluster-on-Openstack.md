@@ -184,7 +184,7 @@ scheduler: {}
 kubeadm init --config kubead-config.yaml
 ```
 
-<!--或是使用下面方式
+下面不適用，帶註解
 ```bash
 sudo sysctl -p
 sudo kubeadm init \
@@ -192,7 +192,6 @@ sudo kubeadm init \
  --pod-network-cidr=192.168.0.0/16 --cri-socket=unix:///var/run/crio/crio.sock  \
  --v=5
 ```
---!>
 
 ```bash
 mkdir -p $HOME/.kube

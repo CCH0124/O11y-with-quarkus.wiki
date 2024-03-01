@@ -144,6 +144,24 @@ ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
 ...
 ```
 
+3.
+
+```bash
+$ kubectl describe svc external-http-nginx-service
+Name:                     external-http-nginx-service
+Annotations:              loadbalancer.openstack.org/floating-network-id: 7d304522-1456-4aef-b953-c9775e3064f6
+                          loadbalancer.openstack.org/floating-subnet-id: 346c6134-c0fd-46ee-9e15-7ddcc9ce18d6
+                          service.beta.kubernetes.io/openstack-internal-load-balancer: false
+Selector:                 app=nginx
+Type:                     LoadBalancer
+...
+Events:
+  Type     Reason                  Age               From                Message
+  ----     ------                  ----              ----                -------
+  Normal   EnsuringLoadBalancer    5s (x3 over 21s)  service-controller  Ensuring load balancer
+  Warning  SyncLoadBalancerFailed  5s (x3 over 20s)  service-controller  Error syncing load balancer: failed to ensure load balancer: error getting loadbalancer for Service default/external-http-nginx-service: Request forbidden: [GET https://openstack.cloudnative.tw:9876/v2.0/lbaas/loadbalancers?name=kube_service_kubernetes_default_external-http-nginx-service], error message: {"faultcode": "Client", "faultstring": "Policy does not allow this request to be performed.", "debuginfo": null}
+```
+
 ## Install ArgoCD
 
 ## Install Promethues & Grafana 

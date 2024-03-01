@@ -144,7 +144,7 @@ ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
 ...
 ```
 
-3.
+3. 應用程序憑證缺少 load-balancer_member
 
 ```bash
 $ kubectl describe svc external-http-nginx-service

@@ -126,7 +126,65 @@ sudo systemctl enable kubelet
 # Pull container images
 sudo kubeadm config images pull --cri-socket unix:///var/run/crio/crio.sock
 ```
+初始化配置
+```bash
+# ref. https://kubernetes.io/docs/reference/config-api/kubeadm-config.v1beta3/
+kubeadm config print init-defaults > kubead-config.yaml
+vim kubead-config.yaml
+apiVersion: kubeadm.k8s.io/v1beta3
+bootstrapTokens:
+- groups:
+  - system:bootstrappers:kubeadm:default-node-token
+  token: abcdef.0123456789abcdef
+  ttl: 24h0m0s
+  usages:
+  - signing
+  - authentication
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: 172.16.10.154
+  bindPort: 6443
+nodeRegistration:
+  criSocket: unix:///var/run/crio/crio.sock
+  imagePullPolicy: IfNotPresent
+  name: master
+  taints: null
+  kubeletExtraArgs:
+    cloud-provider: "external"
+skipPhases:
+  - addon/kube-proxy
+---
+apiServer:
+  timeoutForControlPlane: 4m0s
+  extraArgs:
+    cloud-provider: "external"
+  certSANs:
+    - xxx.xxx.xxx.xxx
+apiVersion: kubeadm.k8s.io/v1beta3
+certificatesDir: /etc/kubernetes/pki
+clusterName: kubernetes
+controllerManager:
+  extraArgs:
+    cloud-provider: "external"
+dns: {}
+etcd:
+  local:
+    dataDir: /var/lib/etcd
+imageRepository: registry.k8s.io
+kind: ClusterConfiguration
+kubernetesVersion: 1.28.0
+networking:
+  dnsDomain: cluster.local
+  serviceSubnet: 10.96.0.0/12
+  podSubnet: 192.168.0.0/16
+scheduler: {}
+```
 
+```bash
+kubeadm init --config kubead-config.yaml
+```
+
+<!--或是使用下面方式
 ```bash
 sudo sysctl -p
 sudo kubeadm init \
@@ -134,10 +192,12 @@ sudo kubeadm init \
  --pod-network-cidr=192.168.0.0/16 --cri-socket=unix:///var/run/crio/crio.sock  \
  --v=5
 ```
+--!>
 
 ```bash
 mkdir -p $HOME/.kube
-sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config  
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 在做 `init` 時最後會給予期限限制的 token，該 token 是用來 Join 其它節點。類似如下:

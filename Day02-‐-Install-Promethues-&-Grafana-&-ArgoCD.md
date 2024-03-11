@@ -26,7 +26,7 @@ cloudConfig:
     lb-method: SOURCE_IP_PORT
 ```
 
-檔案中 `application-credential` 可從平台 `identity/application credentials` 頁籤建立一個 `application credentials`。設定完後檔案下載內容會如下，內容會有可對應至 `openstack-ccm.yaml` 的欄位。而該 需要有 `load-balancer_member` 權限才能透過 `cloud provider` 建立附載均衡資源。
+檔案中 `application-credential` 可從平台 `identity/application credentials` 頁籤建立一個 `application credentials`。設定完後檔案下載內容會如下，內容會有可對應至 `openstack-ccm.yaml` 的欄位。而該 `cloud provider`　需要有 `load-balancer_member` 權限才能透過 `cloud provider` 建立附載均衡資源。
 
 ```yaml
 # This is a clouds.yaml file, which can be used by OpenStack tools as a source

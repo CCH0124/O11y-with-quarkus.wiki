@@ -4,9 +4,59 @@
 ```bash
 helm repo add cpo https://kubernetes.github.io/cloud-provider-openstack
 helm repo update
-helm install openstack-ccm cpo/openstack-cloud-controller-manager -n cpo --create-namespace --values openstack-ccm.yaml
 ```
-openstack-ccm.yaml 可參考此[連結](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#config-openstack-cloud-controller-manager)
+準備 `openstack-ccm.yaml`。
+`openstack-ccm.yaml` 配置可參考官方[連結](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#config-openstack-cloud-controller-manager)。
+
+本環境是配製如下：
+```yaml
+$ cat openstack-ccm.yaml
+cloudConfig:
+  global:
+    auth-url: "https://openstack.cloudnative.tw:5000"
+    application-credential-id: "xxxx"
+    application-credential-name: "xxxx"
+    application-credential-secret: "xxx"
+    domain-id: "default"
+    region: "RegionOne"
+  loadBalancer:
+    floating-network-id: "7d304522-1456-4aef-b953-c9775e3064f6"
+    floating-subnet-id: "346c6134-c0fd-46ee-9e15-7ddcc9ce18d6"
+    lb-provider: ovn
+    lb-method: SOURCE_IP_PORT
+```
+
+檔案中 `application-credential` 可從平台 `identity/application credentials` 頁籤建立一個 `application credentials`。設定完後檔案下載內容會如下，內容會有可對應至 `openstack-ccm.yaml` 的欄位。而該 需要有 `load-balancer_member` 權限才能透過 `cloud provider` 建立附載均衡資源。
+
+```yaml
+# This is a clouds.yaml file, which can be used by OpenStack tools as a source
+# of configuration on how to connect to a cloud. If this is your only cloud,
+# just put this file in ~/.config/openstack/clouds.yaml and tools like
+# python-openstackclient will just work with no further config. (You will need
+# to add your password to the auth section)
+# If you have more than one cloud account, add the cloud entry to the clouds
+# section of your existing file and you can refer to them by name with
+# OS_CLOUD=openstack or --os-cloud=openstack
+clouds:
+  openstack:
+
+    auth:
+
+      auth_url: https://openstack.cloudnative.tw:5000
+
+      application_credential_id: "xxxx"
+      application_credential_secret: "xxx"
+
+
+
+    region_name: "RegionOne"
+
+
+    interface: "public"
+    identity_api_version: 3
+    auth_type: "v3applicationcredential"
+```
+接著安裝 `cloud-provider-openstack`。
 
 ```bash
 $ helm upgrade openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace cpo --values openstack-ccm.yaml
@@ -18,7 +68,15 @@ REVISION: 1
 TEST SUITE: None
 ```
 
-理論上在 node 資訊上會有 ProviderID 資訊。
+安裝之後在節點資訊上會有 `ProviderID` 資訊。透過 `kubectl describe node worker1` 可以看到 `ProviderID`
+
+```bash
+...
+PodCIDR:                      192.168.2.0/24
+PodCIDRs:                     192.168.2.0/24
+ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
+...
+```
 
 - [cloud-provider-openstack](https://github.com/kubernetes/cloud-provider-openstack)
 - [helm | openstack-cloud-controller-manager](https://artifacthub.io/packages/helm/cloud-provider-openstack/openstack-cloud-controller-manager/2.29.1)
@@ -48,6 +106,8 @@ Events:
   Warning  SyncLoadBalancerFailed  48s (x777 over 5h52m)  service-controller  Error syncing load balancer: failed to check if load balancer exists before cleanup: Request forbidden: [GET https://xxxxx/v2.0/lbaas/loadbalancers?name=kube_service_kubernetes_default_details], error message: {"faultcode": "Client", "faultstring": "Policy does not allow this request to be performed.", "debuginfo": null}
 ```
 
+少了 `load-balancer_member` 權限。
+
 2. ProviderID  問題
 
 ```bash
@@ -75,8 +135,7 @@ Events:
   Normal   EnsuringLoadBalancer    7s (x3 over 22s)  service-controller  Ensuring load balancer
   Warning  SyncLoadBalancerFailed  7s (x3 over 22s)  service-controller  Error syncing load balancer: failed to ensure load balancer: failed to get subnet to create load balancer for service default/external-http-nginx-service: can't determine instance ID from ProviderID when autodetecting LB subnet: ProviderID "" didn't match expected format "openstack://region/InstanceID"
 ```
-
-解決方式：
+通常建議從新建立 Kubernetes 集群。下面解決方式目前沒成功：
 
 1. kubelet  新增 `--cloud-provider=external`，因此每個節點都要。
 ```bash
@@ -133,16 +192,6 @@ $ sudo systemctl restart kubelet
 ```
 
 官方上文件說明[連接](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/openstack-cloud-controller-manager/using-openstack-cloud-controller-manager.md#steps)，基本上在初始整個 Kubernetes 集群時，要給 `--cloud-provider=external` 參數，否則就要如上面步驟做調整但不一定會成功。
-
-透過 `kubectl describe node worker1` 可以看到 `ProviderID`
-
-```bash
-...
-PodCIDR:                      192.168.2.0/24
-PodCIDRs:                     192.168.2.0/24
-ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
-...
-```
 
 3. 應用程序憑證缺少 load-balancer_member
 

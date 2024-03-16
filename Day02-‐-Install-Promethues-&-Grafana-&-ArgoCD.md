@@ -56,7 +56,7 @@ clouds:
     identity_api_version: 3
     auth_type: "v3applicationcredential"
 ```
-接著安裝 `cloud-provider-openstack`。
+接著安裝 `cloud-provider-openstack`。當前需安裝至 `kube-system` namespace 中，否則會有 [cannot patch resource](https://github.com/kubernetes/cloud-provider-openstack/issues/2440) 問題。
 
 ```bash
 $ helm install openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace kube-system --values openstack-ccm.yaml

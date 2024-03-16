@@ -80,6 +80,64 @@ ProviderID:                   openstack:///256a77da-5e68-4009-869c-91f394124de5
 
 - [cloud-provider-openstack](https://github.com/kubernetes/cloud-provider-openstack)
 - [helm | openstack-cloud-controller-manager](https://artifacthub.io/packages/helm/cloud-provider-openstack/openstack-cloud-controller-manager/2.29.1)
+### 驗證是否能夠成功建立 Loadbalancer
+
+使用以下宣告式檔案進行驗證：
+```yaml
+# lb.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-http-nginx-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: external-http-nginx-service
+  annotations:
+　　 # 下面三個 annotation 需要依照當前 Openstack 環境而變化
+    service.beta.kubernetes.io/openstack-internal-load-balancer: "false"
+    loadbalancer.openstack.org/floating-network-id: "7d3045xxxxxxxx5e3064f6"
+    loadbalancer.openstack.org/floating-subnet-id: "346c61xxxxxxx-7ddcc9ce18d6"
+spec:
+  selector:
+    app: nginx
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+```
+使用以下部署
+```bash
+$ kubectl apply -f lb.yaml
+```
+驗證 `SVC` 資源，成功分配 `EXTERNAL-IP`。
+```bash
+$ kubectl get svc
+NAME                          TYPE           CLUSTER-IP     EXTERNAL-IP       PORT(S)        AGE
+external-http-nginx-service   LoadBalancer   10.107.33.45   xxx.xxx.xxx.xxx   80:30303/TCP   17s
+```
+
+在 Openstack 平台上的 `Project/Network/Load Balancers`，可以見到其 `xxx.xxx.xxx.xxx` 的被建置的資訊。如下圖
+
+![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/3e37afbb-324c-4797-9358-08c51d7f9283)
 
 ### Problem 
 1. 權限問題

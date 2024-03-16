@@ -59,10 +59,10 @@ clouds:
 接著安裝 `cloud-provider-openstack`。
 
 ```bash
-$ helm upgrade openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace cpo --values openstack-ccm.yaml
+$ helm install openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace kube-system --values openstack-ccm.yaml
 NAME: openstack-ccm
-LAST DEPLOYED: Thu Feb 29 02:05:42 2024
-NAMESPACE: cpo
+LAST DEPLOYED: Sat Mar 16 11:27:54 2024
+NAMESPACE: kube-system
 STATUS: deployed
 REVISION: 1
 TEST SUITE: None

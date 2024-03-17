@@ -319,3 +319,7 @@ $ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack 
 在 Openstack 平台上的 `Project /Network/ Security Groups` 建立一個允許進入的流量規則，如下圖
  
 ![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/c6d393ba-afaf-4753-be1a-26145060639a)
+
+
+### 參考資源
+- [kube-prometheus-stack | artifacthub ](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack)

@@ -311,7 +311,7 @@ grafana:
 $ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitor --create-namespace  --version 57.0.3 -f values.yaml
 ```
 
-在 Openstack 平台上的 `Project /Network/ Load Balancers` 下可以看到以下的資源被建立。
+在 Openstack 平台上的 `Project /Network/ Load Balancers` 下可以看到以下的資源被建立，有 loadbalancer、Pool 和 Member 等。
 
 ![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/aef5233d-2aae-4ad2-8563-2221782286ec)
 

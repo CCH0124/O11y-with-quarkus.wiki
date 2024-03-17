@@ -304,8 +304,9 @@ grafana:
     path: /
     tls: []
 ```
+>grafana 密碼預設在 values.yaml 中
 
-部署
+部署 `kube-prometheus-stack` Helm chart
 
 ```bash
 $ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitor --create-namespace  --version 57.0.3 -f values.yaml

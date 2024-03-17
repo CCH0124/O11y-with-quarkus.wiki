@@ -272,3 +272,41 @@ Events:
 ## Install ArgoCD
 
 ## Install Promethues & Grafana 
+
+新增 Repo 來源
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+```
+
+獲取 Helm Chart values.yaml 值，並做修正
+
+```bash
+$ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitor --create-namespace  --version 57.0.3 -f values.yaml
+$ vim values.yaml
+# 主要為 ingress 的修正
+...
+grafana:
+  enabled: true
+  ingress:
+    ## If true, Grafana Ingress will be created
+    ##
+    enabled: true
+
+    ## IngressClassName for Grafana Ingress.
+    ## Should be provided if Ingress is enable.
+    ##
+    ingressClassName: cilium
+...
+    hosts: []
+
+    ## Path for grafana ingress
+    path: /
+    tls: []
+```
+
+部署
+
+```bash
+$ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitor --create-namespace  --version 57.0.3 -f values.yaml
+```

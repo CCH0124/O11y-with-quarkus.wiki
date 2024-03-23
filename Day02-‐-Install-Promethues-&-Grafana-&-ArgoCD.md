@@ -296,7 +296,7 @@ grafana:
     ## IngressClassName for Grafana Ingress.
     ## Should be provided if Ingress is enable.
     ##
-    ingressClassName: cilium
+    ingressClassName: cilium 
 ...
     hosts: []
 
@@ -320,6 +320,15 @@ $ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack 
  
 ![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/c6d393ba-afaf-4753-be1a-26145060639a)
 
+透過 `Service` 資源所分派的 `EXTERNAL-IP`，就可以從外部存取 Grafana 平台。
+
+```bash
+$ kubectl get svc -n monitor
+NAME                                             TYPE           CLUSTER-IP       EXTERNAL-IP      PORT(S)                      AGE
+alertmanager-operated                            ClusterIP      None             <none>           9093/TCP,9094/TCP,9094/UDP   6d2h
+cilium-ingress-kube-prometheus-stack-grafana     LoadBalancer   10.108.47.52     xxx.xxx.xxx.xxx   80:31215/TCP,443:32563/TCP   6d2h
+...
+```
 
 ### 參考資源
 - [kube-prometheus-stack | artifacthub ](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack)

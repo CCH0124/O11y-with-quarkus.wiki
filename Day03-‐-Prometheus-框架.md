@@ -14,4 +14,4 @@
 - 當出現異常時，Prometheus 有 WAL 保護機制可以讓數據定期寫至硬碟中以 chuck 表示，並在恢復時回寫至記憶體
 
 ## Service Discovery
-Prometheus 可透過配置文件來定義要被監控的目標。
+Prometheus 可透過配置文件來定義要被監控的目標。官方中有基於檔案方式或是 http 方式，其差異可以參考此官方[文件](https://prometheus.io/docs/prometheus/latest/http_sd/#comparison-between-file-based-sd-and-http-sd)

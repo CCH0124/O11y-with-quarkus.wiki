@@ -14,3 +14,4 @@
 - 當出現異常時，Prometheus 有 WAL 保護機制可以讓數據定期寫至硬碟中以 chuck 表示，並在恢復時回寫至記憶體
 
 ## Service Discovery
+Prometheus 可透過配置文件來定義要被監控的目標。

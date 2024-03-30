@@ -22,4 +22,23 @@ Metric(指標)代表了一種用於衡量系統或應用程序某個特定方面
 
 與 Histogram 相似，一種用於表示值分佈的指標。但它提供了一些額外的統計信息，例如平均值、中位數和百分位數。
 
-## Data Model
+## [Data Model](https://prometheus.io/docs/concepts/data_model/)
+
+指 Prometheus 用於存儲和管理指標數據的數據模型，屬於同一指標和同一組標籤維度的帶時間戳的流。它是一個多維數據模型，其中指標由以下幾個部分組成：
+
+- Metric Name 
+  - 指標名稱是對指標的唯一識別符。它通常由一個字符串組成，該字符串描述了指標所測量的內容。像是，`http_requests_total` 是個指標名稱，它表示 HTTP 請求總數。
+- Metric Labels 
+  - 標籤是鍵值對，用於對指標進行更細粒度的分類，使 Prometheus 的維度資料模型能夠識別相同指標名稱的任何給定標籤組合。例如，`method` 標籤可以用於指示 HTTP 請求的方法（GET、POST、PUT...）。
+  - 任何標籤值的變更（包括新增或刪除標籤）都會建立新的時間序列。
+- Samples 
+  - 樣本形成實際的時間序列資料。
+- Notation 
+  - 給定指標名稱和一組標籤
+  ```
+  <metric name>{<label name>=<label value>, ...}
+  ```
+  ```
+  以下為指標名稱為 api_http_requests_total 且標籤為 method="POST" 和 handler="/messages" 的時間序列
+  api_http_requests_total{method="POST", handler="/messages"}
+  ```

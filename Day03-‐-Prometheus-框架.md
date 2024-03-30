@@ -25,3 +25,9 @@ Prometheus 可透過配置文件來定義要被監控的目標。官方中有基
 **pull: **要被監控資源安裝 exporter 插件，並進行數據採集。Prometheus 再用 pull 主動拉取方式，去存取每個資源上的 exporter，並採樣需要的數據。
 
 **push: **客戶端安裝 pushgateway 插件，將監控的數據已 Metrics 格式發送給 pushgateway，接著 pushgateway 再將數據推送給 Prometheus。
+
+### [Alerting 告警](https://prometheus.io/docs/alerting/latest/overview/)
+
+Prometheus 將警報傳送到 Alertmanager。然後，Alertmanager 管理這些警報，包括沉默、抑制、聚合甚至透過電子郵件和聊天平台等方法發送通知。
+
+

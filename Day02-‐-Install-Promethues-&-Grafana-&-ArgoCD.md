@@ -284,7 +284,7 @@ helm repo update
 ```bash
 $ helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitor --create-namespace  --version 57.0.3 -f values.yaml
 $ vim values.yaml
-# 主要為 ingress 的修正
+# 主要為 grafana 的 ingress 修正
 ...
 grafana:
   enabled: true

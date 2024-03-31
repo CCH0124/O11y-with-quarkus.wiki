@@ -45,7 +45,7 @@ Metric(指標)代表了一種用於衡量系統或應用程序某個特定方面
 
 ## [Jobs AND Instances](https://prometheus.io/docs/concepts/jobs_instances/)
 
-可以被抓取的端點稱為實例(Instances)，通常對應於單一應用程式。具有相同目的實例的集合稱為作業(Job)，例如為了可擴展性或可靠性而出現的多個相同應用程式。其概念將是 Prometheus 監控系統的基礎。
+可以被抓取的端點稱為實例(Instances)，通常對應於單一應用程式。具有相同目的實例的集合稱為作業(Job)，例如為了可擴展性或可靠性而出現的多個相同應用程式。其概念將是 Prometheus 監控系統的基礎。對於 Prometheus 從目標 (target) 獲取數據時，它會自動附加一些標籤到抓取到的時間序列上，這些標籤用於標識被抓取的目標。
 
 **Jobs**
 

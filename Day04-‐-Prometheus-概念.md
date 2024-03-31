@@ -42,3 +42,24 @@ Metric(指標)代表了一種用於衡量系統或應用程序某個特定方面
   以下為指標名稱為 api_http_requests_total 且標籤為 method="POST" 和 handler="/messages" 的時間序列
   api_http_requests_total{method="POST", handler="/messages"}
   ```
+
+## [Jobs AND Instances](https://prometheus.io/docs/concepts/jobs_instances/)
+
+可以被抓取的端點稱為實例(Instances)，通常對應於單一應用程式。具有相同目的實例的集合稱為作業(Job)，例如為了可擴展性或可靠性而出現的多個相同應用程式。其概念將是 Prometheus 監控系統的基礎。
+
+**Jobs**
+
+Job 代表一組具有相同目的的 Target。Target 是 Prometheus 可以直接抓取的端點，通常對應於一個單獨應用程式。
+
+**Instances**
+
+Instance 代表一個具體的 Target。它由 <host>:<port> 組成，用於唯一識別一個 Target。
+
+假設有一個 API 應用程式運行在端口 8080 上，但因為需求關係將他擴展成兩個運行的服務。我們可以將這兩個服務配置為一個 Job，並分別創建兩個 Instances 來表示這兩個服務的具體端點：
+```
+job: java_api
+
+instances:
+- node01:8080
+- node02:8081
+```

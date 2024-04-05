@@ -1,4 +1,4 @@
-嘗試透過一個 Pod 使用 curl 存取 node-export 所抓取的 Metric，其下面為相關於 CPU 的 Metric
+嘗試透過一個 Pod 使用 curl 存取 node-export 所抓取的 Metric，其下面為相關於 CPU 的 Metric。
 ```bash
 $ curl http://kube-prometheus-stack-prometheus-node-exporter:9100/metrics | grep "cpu"
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
@@ -29,3 +29,5 @@ node_cpu_seconds_total{cpu="1",mode="system"} 32792.91
 node_cpu_seconds_total{cpu="1",mode="user"} 50178.04
 ...
 ```
+
+CPU 使用率是以

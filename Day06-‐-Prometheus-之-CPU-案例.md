@@ -118,7 +118,7 @@ node_cpu_seconds_total{cpu="1",mode="user"} 50178.04
 ...
 ```
 
-綜合以上的 Metric，mode 欄位有很多值
+綜合以上的 Metric，mode 欄位有很多值，其代表用意如下解釋
 - user
   - 用戶時間，不包含 nice
 - nice
@@ -135,3 +135,7 @@ node_cpu_seconds_total{cpu="1",mode="user"} 50178.04
   - 用在服務其它租戶上的時間
 - idle
   - 空閒
+
+Grafana 中 `Node Exporter / Nodes` 的儀錶板，如下圖呈現了 CPU 的使用率
+
+![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/d5241b7b-59a4-472c-a4a8-ed6301f6e6af)

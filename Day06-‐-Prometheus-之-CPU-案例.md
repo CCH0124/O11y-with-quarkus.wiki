@@ -1,37 +1,3 @@
-嘗試透過一個 Pod 使用 curl 存取 node-export 所抓取的 Metric，其下面為相關於 CPU 的 Metric。
-```bash
-$ curl http://kube-prometheus-stack-prometheus-node-exporter:9100/metrics | grep "cpu"
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0# HELP node_cpu_guest_seconds_total Seconds the CPUs spent in guests (VMs) for each mode.
-# TYPE node_cpu_guest_seconds_total counter
-node_cpu_guest_seconds_total{cpu="0",mode="nice"} 0
-node_cpu_guest_seconds_total{cpu="0",mode="user"} 0
-node_cpu_guest_seconds_total{cpu="1",mode="nice"} 0
-node_cpu_guest_seconds_total{cpu="1",mode="user"} 0
-# HELP node_cpu_seconds_total Seconds the CPUs spent in each mode.
-# TYPE node_cpu_seconds_total counter
-node_cpu_seconds_total{cpu="0",mode="idle"} 3.6304593e+06
-node_cpu_seconds_total{cpu="0",mode="iowait"} 1319.58
-node_cpu_seconds_total{cpu="0",mode="irq"} 0
-node_cpu_seconds_total{cpu="0",mode="nice"} 462.5
-node_cpu_seconds_total{cpu="0",mode="softirq"} 1184.04
-node_cpu_seconds_total{cpu="0",mode="steal"} 1208.41
-node_cpu_seconds_total{cpu="0",mode="system"} 32841.61
-node_cpu_seconds_total{cpu="0",mode="user"} 50213.49
-node_cpu_seconds_total{cpu="1",mode="idle"} 3.63185007e+06
-node_cpu_seconds_total{cpu="1",mode="iowait"} 1260.66
-node_cpu_seconds_total{cpu="1",mode="irq"} 0
-node_cpu_seconds_total{cpu="1",mode="nice"} 463.64
-node_cpu_seconds_total{cpu="1",mode="softirq"} 1126.72
-node_cpu_seconds_total{cpu="1",mode="steal"} 1178.43
-node_cpu_seconds_total{cpu="1",mode="system"} 32792.91
-node_cpu_seconds_total{cpu="1",mode="user"} 50178.04
-...
-```
-
-綜合以上的 Metric 對於 CPU 其實還是很陌生。接下來我們來了解 CPU。
-
 ## 術語
 - Processor(處理器)
   - 實體晶片，以核或硬體執行緒(Hardware thread)方式包含了一或多個 CPU
@@ -117,3 +83,55 @@ From (Systems performance, 2/e)
 |通訊|透過 IPC，導致 CPU 開銷，包含不同地址之間數據移動而導致的上下文切換，除非使用共享記憶體|快，直接訪問共享記憶體，透過同步語法保證數據一致性|
 |彈性崩潰|高，process 互相獨立|低，有問題會導致系統崩潰|
 |記憶體使用|會有冗餘的記憶體使用，但不同的 process 可用 exit，像系統返回所有記憶體資源|透過系統分配，這會有 CPU 競爭，記憶體被重新使用前會有碎片化|
+
+## node-export 之 CPU
+
+嘗試透過一個 Pod 使用 curl 存取 node-export 所抓取的 Metric，其下面為相關於 CPU 的 Metric。
+```bash
+$ curl http://kube-prometheus-stack-prometheus-node-exporter:9100/metrics | grep "cpu"
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0# HELP node_cpu_guest_seconds_total Seconds the CPUs spent in guests (VMs) for each mode.
+# TYPE node_cpu_guest_seconds_total counter
+node_cpu_guest_seconds_total{cpu="0",mode="nice"} 0
+node_cpu_guest_seconds_total{cpu="0",mode="user"} 0
+node_cpu_guest_seconds_total{cpu="1",mode="nice"} 0
+node_cpu_guest_seconds_total{cpu="1",mode="user"} 0
+# HELP node_cpu_seconds_total Seconds the CPUs spent in each mode.
+# TYPE node_cpu_seconds_total counter
+node_cpu_seconds_total{cpu="0",mode="idle"} 3.6304593e+06
+node_cpu_seconds_total{cpu="0",mode="iowait"} 1319.58
+node_cpu_seconds_total{cpu="0",mode="irq"} 0
+node_cpu_seconds_total{cpu="0",mode="nice"} 462.5
+node_cpu_seconds_total{cpu="0",mode="softirq"} 1184.04
+node_cpu_seconds_total{cpu="0",mode="steal"} 1208.41
+node_cpu_seconds_total{cpu="0",mode="system"} 32841.61
+node_cpu_seconds_total{cpu="0",mode="user"} 50213.49
+node_cpu_seconds_total{cpu="1",mode="idle"} 3.63185007e+06
+node_cpu_seconds_total{cpu="1",mode="iowait"} 1260.66
+node_cpu_seconds_total{cpu="1",mode="irq"} 0
+node_cpu_seconds_total{cpu="1",mode="nice"} 463.64
+node_cpu_seconds_total{cpu="1",mode="softirq"} 1126.72
+node_cpu_seconds_total{cpu="1",mode="steal"} 1178.43
+node_cpu_seconds_total{cpu="1",mode="system"} 32792.91
+node_cpu_seconds_total{cpu="1",mode="user"} 50178.04
+...
+```
+
+綜合以上的 Metric，mode 欄位有很多值
+- user
+  - 用戶時間，不包含 nice
+- nice
+  - 以 nice 設置的優先級運行的 process 的用戶時間
+- system
+  - 系統時間(內核)
+- iowait
+  - I/O 等待
+- irq
+  - 硬體中斷 CPU 使用率
+- softirq
+  - 軟體中斷 CPU 使用率
+- steal
+  - 用在服務其它租戶上的時間
+- idle
+  - 空閒

@@ -36,7 +36,7 @@ rate(http_requests_total[5m])
 以 CPU usage 中的查詢來看，
 
 ```bash
-rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m]
+rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m])
 ```
 
 - rate(): 此函數將計算過去 2 分鐘內每個 CPU 模式（idle、iowait 和 steal）的 CPU 使用時間的平均變化率
@@ -46,6 +46,31 @@ rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", inst
       - job="node-exporter": 僅選擇來自 node-exporter 匯出的指標資料
       - mode=~"idle|iowait|steal": 僅選擇 CPU 模式為 idle、iowait 或 steal 的指標資料
       - instance="172.16.10.171:9100": 僅選擇來自 IP 位址為 172.16.10.171 且連接埠號碼為 9100 的目標的指標資料
+
+執行該 Query 會得到以下的結果
+![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/cd7d4b24-161b-49e0-b805-f4274b35895a)
+
+接著是 `sum without (mode)`，sum 很直覺的就知道是加總，所以關注 `without`。所以可以解釋成 sum 函數在計算總和時忽略 mode 標籤。我們針對下面的語法進行查詢
+
+```
+sum without (mode) (rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m]))
+```
+
+其結果是如下，
+
+![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/96e62e46-74ab-4363-a05f-24e3c03754f7)
+
+以上面查詢來講，`sum without (mode)` 基本上目的就是要把前面提到的 CPU 不同的核做聚合，但聚合條件不包含 `mode`。因此以 `CPU=0` 的結果是將 `model` 為 `idle`、`iowait` 和 `steal` 加總起來。
+
+如果改成 `sum by(cpu)` 透過 `cpu` 進行聚合，其結果會和 `sum without (mode)` 等價，如下圖所示。
+```
+sum by(cpu) (rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m]))
+```
+
+![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/7ec4f789-90d7-4584-9ea7-37378a9f28f2)
+
+
+
 
 - [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)
 - [stackoverflow | understanding-of-rate-function-of-promql](https://stackoverflow.com/questions/66674880/understanding-of-rate-function-of-promql)

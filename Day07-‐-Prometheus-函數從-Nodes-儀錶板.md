@@ -70,6 +70,32 @@ sum by(cpu) (rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait
 ![image](https://github.com/CCH0124/O11y-with-quarkus/assets/17800738/7ec4f789-90d7-4584-9ea7-37378a9f28f2)
 
 
+接下來是 `count without (cpu, mode) (node_cpu_seconds_total{job="node-exporter", mode="idle", instance="172.16.10.171:9100"})` 這段語法，計算所有 CPU 核在閒置模式下的 CPU 使用時間的總次數。
+
+`count` 是計算向量中元素的數量。而 `without` 概念在 `sum without (mode)` 有提及過就不贅述。
+
+當我們執行 `(node_cpu_seconds_total{job="node-exporter", mode="idle", instance="172.16.10.171:9100"})` 時會得到兩核 CPU 資訊如下。
+
+```
+# 172.16.10.171 此節點只有兩核
+node_cpu_seconds_total{container="node-exporter",cpu="0",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",mode="idle",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"}
+node_cpu_seconds_total{container="node-exporter",cpu="1",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",mode="idle",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"}
+```
+
+`count` 搭配 `without(cpu, mode)` 函數將兩核 CPU 的空閒 CPU 使用時間計數相加，得到最終結果 `2`，如下顯示。如果單純使用 `without(mode)` 會因為 `cpu` 標籤而有兩個不同類型的結果。因此要在 `without` 函數使用 `cpu` 與 `mode` 標籤，使得兩個不同的 `cpu` 核能夠聚合成一個值。
+
+```bash
+{container="node-exporter",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"} 2
+```
+
+往外一層還有 `group_left` 與 `ignoring` 函數，下面依序說明
+
+- group_left 
+   - 只考慮左側向量的標籤
+`ignoring` 
+   - 用於在進行操作時忽略指定的標籤，這邊是 cpu 這個標籤。
+
+對於 [group](https://prometheus.io/docs/prometheus/latest/querying/operators/#group-modifiers) 函數是支援多對一/一對多向量匹配。
 
 
 - [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)

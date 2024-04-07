@@ -39,6 +39,13 @@ rate(http_requests_total[5m])
 rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m]
 ```
 
+- rate(): 此函數將計算過去 2 分鐘內每個 CPU 模式（idle、iowait 和 steal）的 CPU 使用時間的平均變化率
+  - [2m]: 此時間範圍指示函數將分析過去 2 分鐘內的資料
+- node_cpu_seconds_total: 此指標表示 CPU 使用時間
+  - {job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}: 
+      - job="node-exporter": 僅選擇來自 node-exporter 匯出的指標資料
+      - mode=~"idle|iowait|steal": 僅選擇 CPU 模式為 idle、iowait 或 steal 的指標資料
+      - instance="172.16.10.171:9100": 僅選擇來自 IP 位址為 172.16.10.171 且連接埠號碼為 9100 的目標的指標資料
 
 - [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)
 - [stackoverflow | understanding-of-rate-function-of-promql](https://stackoverflow.com/questions/66674880/understanding-of-rate-function-of-promql)

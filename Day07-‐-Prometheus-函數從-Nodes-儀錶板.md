@@ -18,8 +18,27 @@
 )
 ```
 
-1. rate 函數
+1. rate(v range-vector) 函數
 
 用於計算 Prometheus 中時間序列在指定時間範圍內的平均變化率，通常以每秒為單位。它透過分析該時間範圍內指標值的增量來計算變化率。
 
+- 平均變化率: 指的是指定時間範圍內，指標值的平均每秒增量
+- 範圍向量(range-vector): 指的是特定時間段內指標及其相關的時間序列資料。 
+- 單調性中斷(Breaks in monotonicity): 此函數可以自動處理指標值意外下降的情況。這可能是由於被監控目標的重新啟動或重置所造成的。 Prometheus 將這種下降視為計數器重置，並會相應調整計算結果以保持準確性。
+- 推算缺失資料(missed scrapes): 如果 Prometheus 在時間範圍內遺漏了資料收集（即遺漏抓取），此函數會嘗試估算缺失值，以提供更完整的結果。 
+- 不完美抓取對齊(imperfect alignment): 此函數還可以補償抓取間隔與指定時間範圍不完全對齊的情況。這可確保計算會考慮請求時間範圍內所有可用的資料。
 
+範例：在 5 分鐘的時間視窗內產生每秒 HTTP 請求的平均速率。
+```
+rate(http_requests_total[5m])
+```
+
+以 CPU usage 中的查詢來看，
+
+```bash
+rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[2m]
+```
+
+
+- [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)
+- [stackoverflow | understanding-of-rate-function-of-promql](https://stackoverflow.com/questions/66674880/understanding-of-rate-function-of-promql)

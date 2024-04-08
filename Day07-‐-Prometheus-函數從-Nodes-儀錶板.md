@@ -121,5 +121,6 @@ node_cpu_seconds_total{container="node-exporter",cpu="1",endpoint="http-metrics"
 
 在這種情況下，左向量每個 `cpu` 標籤值包含多個向量，因此使用 `group_left`。右側向量的元素會與左側具有相同標籤的多個元素進行匹配。因此左側的每個向量都會被除以 `2`。
 
+## 參考資源
 - [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)
 - [stackoverflow | understanding-of-rate-function-of-promql](https://stackoverflow.com/questions/66674880/understanding-of-rate-function-of-promql)

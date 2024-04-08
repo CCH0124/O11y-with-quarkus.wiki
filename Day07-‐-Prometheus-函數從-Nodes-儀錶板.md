@@ -92,11 +92,34 @@ node_cpu_seconds_total{container="node-exporter",cpu="1",endpoint="http-metrics"
 
 - group_left 
    - 只考慮左側向量的標籤
-`ignoring` 
-   - 用於在進行操作時忽略指定的標籤，這邊是 cpu 這個標籤。
+- ignoring
+   - 用於在進行操作時忽略指定的標籤，這邊是 cpu 這個標籤
 
 對於 [group](https://prometheus.io/docs/prometheus/latest/querying/operators/#group-modifiers) 函數是支援多對一/一對多向量匹配。
 
+接著我們以完整的查詢解釋 `group_left` 與 `ignoring` 函數
+```bash
+(
+  (1 - sum without (mode) (rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal", instance="172.16.10.171:9100"}[$__rate_interval])))
+/ ignoring(cpu) group_left
+  count without (cpu, mode) (node_cpu_seconds_total{job="node-exporter", mode="idle", instance="172.16.10.171:9100"})
+)
+```
+
+除法的左側向量
+
+```
+{container="node-exporter",cpu="0",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"} 0.031222222218083573
+{container="node-exporter",cpu="1",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"} 0.02600000000662328
+```
+
+除法的右側向量
+
+```bash
+{container="node-exporter",endpoint="http-metrics",instance="172.16.10.171:9100",job="node-exporter",namespace="monitor",pod="kube-prometheus-stack-prometheus-node-exporter-slc78",service="kube-prometheus-stack-prometheus-node-exporter"} 2
+```
+
+在這種情況下，左向量每個 `cpu` 標籤值包含多個向量，因此使用 `group_left`。右側向量的元素會與左側具有相同標籤的多個元素進行匹配。因此左側的每個向量都會被除以 `2`。
 
 - [prometheus | rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate)
 - [stackoverflow | understanding-of-rate-function-of-promql](https://stackoverflow.com/questions/66674880/understanding-of-rate-function-of-promql)

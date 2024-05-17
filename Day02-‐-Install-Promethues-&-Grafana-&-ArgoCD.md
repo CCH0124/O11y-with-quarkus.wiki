@@ -270,7 +270,10 @@ Events:
 ```
 
 ## Install ArgoCD
-
+```bash
+$ helm --kubeconfig ~/.kube/infrlab repo add argo https://argoproj.github.io/argo-helm
+$ helm --kubeconfig ~/.kube/infrlab  install argo-cd --create-namespace -n argocd argo/argo-cd --version 6.9.2
+```
 ## Install Promethues & Grafana 
 
 新增 Repo 來源

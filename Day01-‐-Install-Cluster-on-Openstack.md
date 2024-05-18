@@ -215,7 +215,7 @@ sudo apt-get install helm
 透過 helm 安裝 cilium
 ```bash
 helm repo add cilium https://helm.cilium.io/
-helm install cilium cilium/cilium --version 1.15.1 --namespace kube-system --set kubeProxyReplacement=strict --set k8sServiceHost=172.16.10.154 --set ingressController.enabled=true --set ingressController.loadbalancerMode=dedicated --set k8sServicePort=6443 --set hubble.relay.enabled=true --set hubble.ui.enabled=true --set gatewayAPI.enabled=true
+helm install cilium cilium/cilium --version 1.15.1 --namespace kube-system --set kubeProxyReplacement=strict --set k8sServiceHost=172.16.10.154 --set ingressController.enabled=true --set ingressController.loadbalancerMode=shared --set k8sServicePort=6443 --set hubble.relay.enabled=true --set hubble.ui.enabled=true --set gatewayAPI.enabled=true
 ```
 
 其中 `ingressController.enabled` 要用於實作 `Ingress` 用。更多配置細節可參考[官方](https://docs.cilium.io/en/stable/network/servicemesh/ingress/#installation)。

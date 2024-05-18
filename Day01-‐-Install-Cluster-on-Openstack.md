@@ -219,3 +219,14 @@ helm install cilium cilium/cilium --version 1.15.1 --namespace kube-system --set
 ```
 
 其中 `ingressController.enabled` 要用於實作 `Ingress` 用。更多配置細節可參考[官方](https://docs.cilium.io/en/stable/network/servicemesh/ingress/#installation)。
+
+## Gateway api
+
+```bash
+$ kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.1.0/standard-install.yaml
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io created
+```

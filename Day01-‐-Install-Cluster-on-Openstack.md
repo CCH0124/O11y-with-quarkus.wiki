@@ -220,6 +220,16 @@ helm install cilium cilium/cilium --version 1.15.1 --namespace kube-system --set
 
 其中 `ingressController.enabled` 要用於實作 `Ingress` 用。更多配置細節可參考[官方](https://docs.cilium.io/en/stable/network/servicemesh/ingress/#installation)。
 
+
+Ingress [配置](https://docs.cilium.io/en/latest/network/servicemesh/ingress/)
+
+```bash
+For shared load balancer mode
+kubectl get services -n kube-system cilium-ingress
+NAME             TYPE           CLUSTER-IP       EXTERNAL-IP       PORT(S)                      AGE
+cilium-ingress   LoadBalancer   10.109.149.203   xxx.xxx.xxx.xxx   80:30255/TCP,443:32034/TCP   78d
+```
+
 ## Gateway api
 
 ```bash

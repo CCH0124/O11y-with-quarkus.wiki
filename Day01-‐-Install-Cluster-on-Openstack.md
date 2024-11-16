@@ -98,7 +98,7 @@ $ sudo systemctl status crio.service
 
 每個節點，進行以下變更，讓節點的 IP 都是匹配每個主機的 IP，node01 就配置 node01 的 IP
 ```bash
-$ echo "Environment=\"KUBELET_EXTRA_ARGS=--node-ip=172.16.10.154\"" | sudo tee -a /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+$ echo "KUBELET_EXTRA_ARGS=--node-ip=172.16.10.154" | sudo tee -a  /etc/default/kubelet
 $ sudo systemctl daemon-reload
 ```
 
@@ -126,8 +126,8 @@ sudo kubeadm config images pull --cri-socket unix:///var/run/crio/crio.sock
 初始化配置
 ```bash
 # ref. https://kubernetes.io/docs/reference/config-api/kubeadm-config.v1beta3/
-kubeadm config print init-defaults > kubead-config.yaml
-vim kubead-config.yaml
+$ kubeadm config print init-defaults > kubead-config.yaml
+$ vim kubead-config.yaml
 apiVersion: kubeadm.k8s.io/v1beta3
 bootstrapTokens:
 - groups:

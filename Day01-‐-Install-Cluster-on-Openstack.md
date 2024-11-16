@@ -67,17 +67,18 @@ sudo sysctl --system
 ```
 ```bash=
 # Add CRI-O Repo
-sudo su -
-root@master:~# lsb_release -a
+$ sudo su -
+$ export CRIO_VERSION=v1.29
+$ lsb_release -a
 No LSB modules are available.
 Distributor ID: Ubuntu
 Description:    Ubuntu 22.04.3 LTS
 Release:        22.04
 Codename:       jammy
 
-curl -fsSL https://pkgs.k8s.io/addons:/cri-o:/prerelease:/main/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
+$ echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://pkgs.k8s.io/addons:/cri-o:/stable:/$CRIO_VERSION/deb/ /" | tee /etc/apt/sources.list.d/cri-o.list
 
-echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://pkgs.k8s.io/addons:/cri-o:/prerelease:/main/deb/ /" | sudo tee /etc/apt/sources.list.d/cri-o.list
+$ curl -fsSL https://pkgs.k8s.io/addons:/cri-o:/stable:/$CRIO_VERSION/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
 
 ```
 
@@ -90,9 +91,9 @@ $ sudo apt-get install -y cri-o
 ```bash
 # Start and enable Service
 $ sudo systemctl daemon-reload
-$ sudo systemctl restart crio
-$ sudo systemctl enable crio
-$ sudo systemctl status crio
+$ sudo systemctl start crio.service
+$ sudo systemctl enable crio.service
+$ sudo systemctl status crio.service
 ```
 
 每個節點，進行以下變更，讓節點的 IP 都是匹配每個主機的 IP，node01 就配置 node01 的 IP

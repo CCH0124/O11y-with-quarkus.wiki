@@ -59,7 +59,7 @@ clouds:
 接著安裝 `cloud-provider-openstack`。當前需安裝至 `kube-system` namespace 中，否則會有 [cannot patch resource](https://github.com/kubernetes/cloud-provider-openstack/issues/2440) 問題。
 
 ```bash
-$ helm install openstack-ccm cpo/openstack-cloud-controller-manager --create-namespace --namespace kube-system --values openstack-ccm.yaml
+$ helm install openstack-ccm cpo/openstack-cloud-controller-manager --version 2.31.1 --create-namespace --namespace cloud-provider --values openstack-ccm.yaml
 NAME: openstack-ccm
 LAST DEPLOYED: Sat Mar 16 11:27:54 2024
 NAMESPACE: kube-system

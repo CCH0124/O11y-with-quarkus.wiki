@@ -1,5 +1,6 @@
 ## Architecture
-![](https://prometheus.io/assets/architecture.png)
+
+![](https://prometheus.io/assets/docs/architecture.svg)
 
 ### Prometheus Server
 
